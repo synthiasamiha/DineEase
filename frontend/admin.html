@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin - DineEase</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container bar">
+      <a class="logo" href="index.html">DineEase Admin</a>
+      <div class="admin-links">
+        <a href="index.html">View site</a>
+        <button id="logout" class="btn small">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="denied" style="display: none;">
+      <h1 class="page-title">Admin only</h1>
+      <p>This page is only for admins. <a href="login.html">Login as admin</a></p>
+    </div>
+
+    <div id="admin-area">
+      <h1 class="page-title">Admin Dashboard</h1>
+
+      <div class="chips" id="tabs">
+        <button data-tab="menu" class="on">Menu</button>
+        <button data-tab="orders">Orders</button>
+        <button data-tab="reservations">Reservations</button>
+        <button data-tab="users">Users</button>
+        <button data-tab="messages">Messages</button>
+      </div>
+
+      <div id="admin-message" class="msg"></div>
+
+      <section id="tab-menu">
+        <div class="info-box">
+          <h3 id="form-title">Add a new item</h3>
+          <form id="menu-form" novalidate>
+            <label>Name
+              <input type="text" id="item-name" placeholder="Dish name">
+            </label>
+            <label>Category
+              <select id="item-category"></select>
+            </label>
+            <label>Price (Tk)
+              <input type="number" id="item-price" min="1" placeholder="250">
+            </label>
+            <label>Description
+              <input type="text" id="item-description" placeholder="Short description">
+            </label>
+            <label class="check">
+              <input type="checkbox" id="item-available" checked> Available to order
+            </label>
+            <div class="row-actions">
+              <button type="submit" class="btn" id="save-item">Add item</button>
+              <button type="button" class="btn outline" id="cancel-edit" style="display: none;">Cancel edit</button>
+            </div>
+          </form>
+        </div>
+        <div id="menu-list">Loading...</div>
+      </section>
+
+      <section id="tab-orders" style="display: none;">
+        <div id="orders-list">Loading...</div>
+      </section>
+
+      <section id="tab-reservations" style="display: none;">
+        <div id="reservations-list">Loading...</div>
+      </section>
+
+      <section id="tab-users" style="display: none;">
+        <div id="users-list">Loading...</div>
+      </section>
+
+      <section id="tab-messages" style="display: none;">
+        <div id="messages-list">Loading...</div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // Live server address. When testing on this computer, use the local server.
+    let API_URL = "https://dineease-api.onrender.com";
+
+    if (location.protocol === "file:" || location.hostname === "localhost") {
+      API_URL = "http://localhost:5000";
+    }
+
+    const token = localStorage.getItem("token");
+    const savedUser = localStorage.getItem("user");
+    let user = null;
+
+    if (savedUser) {
+      user = JSON.parse(savedUser);
+    }
+
+    const adminMessage = document.getElementById("admin-message");
+    const orderStatuses = ["pending", "preparing", "ready", "delivered", "cancelled"];
+    const reservationStatuses = ["pending", "approved", "cancelled"];
+    let editingId = null;
+    let menuItems = [];
+
+    document.getElementById("logout").onclick = function () {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.href = "login.html";
+    };
+
+    function showMessage(text, isError) {
+      adminMessage.textContent = text;
+      adminMessage.className = isError ? "msg error" : "msg success";
+    }
+
+    // Send a request to the server with the admin token
+    async function api(method, path, body) {
+      const options = { method: method, headers: { "Authorization": "Bearer " + token } };
+
+      if (body) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+      }
+
+      const response = await fetch(API_URL + "/api" + path, options);
+      const data = await response.json();
+      return { ok: response.ok, data: data };
+    }
+
+    // A small helper that makes an element with some text
+    function makeElement(tag, className, text) {
+      const element = document.createElement(tag);
+
+      if (className) {
+        element.className = className;
+      }
+
+      if (text !== undefined) {
+        element.textContent = text;
+      }
+
+      return element;
+    }
+
+    // A drop-down list for changing a status
+    function makeStatusSelect(options, current, onChange) {
+      const select = document.createElement("select");
+
+      for (let i = 0; i < options.length; i++) {
+        const option = document.createElement("option");
+        option.value = options[i];
+        option.textContent = options[i];
+
+        if (options[i] === current) {
+          option.selected = true;
+        }
+
+        select.appendChild(option);
+      }
+
+      select.onchange = function () {
+        onChange(select.value);
+      };
+
+      return select;
+    }
+
+    // ---------- Menu ----------
+
+    async function loadCategories() {
+      const result = await api("GET", "/admin/categories");
+      const select = document.getElementById("item-category");
+      select.innerHTML = "";
+
+      for (let i = 0; i < result.data.length; i++) {
+        const option = document.createElement("option");
+        option.value = result.data[i].id;
+        option.textContent = result.data[i].name;
+        select.appendChild(option);
+      }
+    }
+
+    function resetMenuForm() {
+      editingId = null;
+      document.getElementById("menu-form").reset();
+      document.getElementById("item-available").checked = true;
+      document.getElementById("form-title").textContent = "Add a new item";
+      document.getElementById("save-item").textContent = "Add item";
+      document.getElementById("cancel-edit").style.display = "none";
+    }
+
+    function startEdit(item) {
+      editingId = item.id;
+      document.getElementById("item-name").value = item.name;
+      document.getElementById("item-category").value = item.category_id;
+      document.getElementById("item-price").value = Number(item.price);
+      document.getElementById("item-description").value = item.description || "";
+      document.getElementById("item-available").checked = item.is_available === 1;
+      document.getElementById("form-title").textContent = "Edit item";
+      document.getElementById("save-item").textContent = "Save changes";
+      document.getElementById("cancel-edit").style.display = "inline-block";
+      window.scrollTo(0, 0);
+    }
+
+    async function deleteItem(item) {
+      if (!confirm("Delete " + item.name + "?")) {
+        return;
+      }
+
+      const result = await api("DELETE", "/admin/menu/" + item.id);
+      showMessage(result.data.message, !result.ok);
+      loadMenuAdmin();
+    }
+
+    function makeMenuRow(item) {
+      const card = makeElement("div", "order-card");
+      const head = makeElement("div", "order-head");
+      const title = makeElement("span", "", item.name + " - Tk " + Number(item.price));
+      const badge = makeElement("span", "status", item.is_available === 1 ? "available" : "hidden");
+      const info = makeElement("small", "", item.category + (item.description ? " | " + item.description : ""));
+      const actions = makeElement("div", "row-actions");
+      const edit = makeElement("button", "btn small outline", "Edit");
+      const remove = makeElement("button", "btn small danger", "Delete");
+
+      if (item.is_available !== 1) {
+        badge.className = "status off";
+      }
+
+      edit.onclick = function () {
+        startEdit(item);
+      };
+
+      remove.onclick = function () {
+        deleteItem(item);
+      };
+
+      head.append(title, badge);
+      actions.append(edit, remove);
+      card.append(head, info, actions);
+      return card;
+    }
+
+    async function loadMenuAdmin() {
+      const list = document.getElementById("menu-list");
+      const result = await api("GET", "/admin/menu");
+      list.innerHTML = "";
+
+      if (!result.ok) {
+        list.textContent = result.data.message;
+        return;
+      }
+
+      menuItems = result.data;
+
+      for (let i = 0; i < menuItems.length; i++) {
+        list.appendChild(makeMenuRow(menuItems[i]));
+      }
+    }
+
+    document.getElementById("cancel-edit").onclick = resetMenuForm;
+
+    document.getElementById("menu-form").addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const name = document.getElementById("item-name").value.trim();
+      const price = Number(document.getElementById("item-price").value);
+
+      if (name.length < 2) {
+        showMessage("Please enter the item name", true);
+        return;
+      }
+
+      if (!(price > 0)) {
+        showMessage("Please enter a valid price", true);
+        return;
+      }
+
+      const item = {
+        name: name,
+        category_id: Number(document.getElementById("item-category").value),
+        price: price,
+        description: document.getElementById("item-description").value.trim(),
+        is_available: document.getElementById("item-available").checked,
+      };
+
+      let result;
+
+      if (editingId === null) {
+        result = await api("POST", "/admin/menu", item);
+      } else {
+        result = await api("PUT", "/admin/menu/" + editingId, item);
+      }
+
+      showMessage(result.data.message, !result.ok);
+
+      if (result.ok) {
+        resetMenuForm();
+        loadMenuAdmin();
+      }
+    });
+
+    // ---------- Orders ----------
+
+    async function changeOrderStatus(id, status) {
+      const result = await api("PUT", "/admin/orders/" + id + "/status", { status: status });
+      showMessage(result.data.message, !result.ok);
+    }
+
+    function makeOrderCard(order) {
+      const card = makeElement("div", "order-card");
+      const head = makeElement("div", "order-head");
+      const title = makeElement("span", "", "Order #" + order.id + " - " + order.customer);
+      const list = document.createElement("ul");
+      const total = makeElement("strong", "", "Total: Tk " + Number(order.total));
+      const info = makeElement("small", "", new Date(order.created_at).toLocaleString() + " | " + order.address + " | " + order.phone);
+      const select = makeStatusSelect(orderStatuses, order.status, function (status) {
+        changeOrderStatus(order.id, status);
+      });
+
+      head.append(title, select);
+
+      for (let i = 0; i < order.items.length; i++) {
+        const item = order.items[i];
+        list.appendChild(makeElement("li", "", item.name + " x " + item.quantity));
+      }
+
+      card.append(head, list, total, document.createElement("br"), info);
+      return card;
+    }
+
+    async function loadOrders() {
+      const list = document.getElementById("orders-list");
+      const result = await api("GET", "/admin/orders");
+      list.innerHTML = "";
+
+      if (!result.ok) {
+        list.textContent = result.data.message;
+        return;
+      }
+
+      if (result.data.length === 0) {
+        list.textContent = "No orders yet.";
+        return;
+      }
+
+      for (let i = 0; i < result.data.length; i++) {
+        list.appendChild(makeOrderCard(result.data[i]));
+      }
+    }
+
+    // ---------- Reservations ----------
+
+    async function changeReservationStatus(id, status) {
+      const result = await api("PUT", "/admin/reservations/" + id + "/status", { status: status });
+      showMessage(result.data.message, !result.ok);
+    }
+
+    function makeReservationCard(item) {
+      const card = makeElement("div", "order-card");
+      const head = makeElement("div", "order-head");
+      const title = makeElement("span", "", item.customer + " - table for " + item.guests);
+      const info = makeElement("small", "", item.date + " at " + item.time + " | " + (item.phone || "no phone"));
+      const select = makeStatusSelect(reservationStatuses, item.status, function (status) {
+        changeReservationStatus(item.id, status);
+      });
+
+      head.append(title, select);
+      card.append(head, info);
+      return card;
+    }
+
+    async function loadReservations() {
+      const list = document.getElementById("reservations-list");
+      const result = await api("GET", "/admin/reservations");
+      list.innerHTML = "";
+
+      if (!result.ok) {
+        list.textContent = result.data.message;
+        return;
+      }
+
+      if (result.data.length === 0) {
+        list.textContent = "No reservations yet.";
+        return;
+      }
+
+      for (let i = 0; i < result.data.length; i++) {
+        list.appendChild(makeReservationCard(result.data[i]));
+      }
+    }
+
+    // ---------- Users and messages ----------
+
+    async function loadUsers() {
+      const list = document.getElementById("users-list");
+      const result = await api("GET", "/admin/users");
+      list.innerHTML = "";
+
+      if (!result.ok) {
+        list.textContent = result.data.message;
+        return;
+      }
+
+      for (let i = 0; i < result.data.length; i++) {
+        const person = result.data[i];
+        const card = makeElement("div", "order-card");
+        const head = makeElement("div", "order-head");
+        const info = makeElement("small", "", person.email + " | " + (person.phone || "no phone") + " | joined " + new Date(person.created_at).toLocaleDateString());
+
+        head.append(makeElement("span", "", person.name), makeElement("span", "status", person.role));
+        card.append(head, info);
+        list.appendChild(card);
+      }
+    }
+
+    async function loadMessages() {
+      const list = document.getElementById("messages-list");
+      const result = await api("GET", "/admin/messages");
+      list.innerHTML = "";
+
+      if (!result.ok) {
+        list.textContent = result.data.message;
+        return;
+      }
+
+      if (result.data.length === 0) {
+        list.textContent = "No messages yet.";
+        return;
+      }
+
+      for (let i = 0; i < result.data.length; i++) {
+        const item = result.data[i];
+        const card = makeElement("div", "order-card");
+        const head = makeElement("div", "order-head");
+        const text = makeElement("p", "", item.message);
+        const info = makeElement("small", "", item.email + " | " + new Date(item.created_at).toLocaleString());
+
+        head.append(makeElement("span", "", item.name));
+        card.append(head, text, info);
+        list.appendChild(card);
+      }
+    }
+
+    // ---------- Tabs ----------
+
+    function openTab(name) {
+      const names = ["menu", "orders", "reservations", "users", "messages"];
+      const buttons = document.querySelectorAll("#tabs button");
+      showMessage("", false);
+
+      for (let i = 0; i < names.length; i++) {
+        document.getElementById("tab-" + names[i]).style.display = names[i] === name ? "block" : "none";
+        buttons[i].className = names[i] === name ? "on" : "";
+      }
+
+      if (name === "menu") {
+        loadMenuAdmin();
+      } else if (name === "orders") {
+        loadOrders();
+      } else if (name === "reservations") {
+        loadReservations();
+      } else if (name === "users") {
+        loadUsers();
+      } else {
+        loadMessages();
+      }
+    }
+
+    const tabButtons = document.querySelectorAll("#tabs button");
+
+    for (let i = 0; i < tabButtons.length; i++) {
+      tabButtons[i].onclick = function () {
+        openTab(tabButtons[i].dataset.tab);
+      };
+    }
+
+    // Only logged-in admins can see this page (the server checks it again)
+    if (!token || !user || user.role !== "admin") {
+      document.getElementById("admin-area").style.display = "none";
+      document.getElementById("denied").style.display = "block";
+    } else {
+      loadCategories();
+      openTab("menu");
+    }
+  </script>
+</body>
+</html>

@@ -7,6 +7,7 @@ const authRoutes = require("./routes/auth");
 const orderRoutes = require("./routes/orders");
 const reservationRoutes = require("./routes/reservations");
 const contactRoutes = require("./routes/contact");
+const adminRoutes = require("./routes/admin");
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use("/api", authRoutes);
 app.use("/api", orderRoutes);
 app.use("/api", reservationRoutes);
 app.use("/api", contactRoutes);
+app.use("/api", adminRoutes);
 
 // Test route to check that the server is running
 app.get("/", (req, res) => {

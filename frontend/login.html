@@ -161,7 +161,12 @@
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
 
-        window.location.href = "index.html";
+        // Admins go to the admin page, customers go to the home page
+        if (data.user.role === "admin") {
+          window.location.href = "admin.html";
+        } else {
+          window.location.href = "index.html";
+        }
       } catch (error) {
         showMessage("Could not reach the server. Please try again.", true);
       }

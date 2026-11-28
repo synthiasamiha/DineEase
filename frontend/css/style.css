@@ -470,3 +470,66 @@ footer {
     font-size: 2rem;
   }
 }
+
+/* Admin page */
+.admin-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.admin-links a {
+  color: #5f6d66;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 11px 13px;
+  border: 1px solid #e4eae6;
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+.order-head select {
+  width: auto;
+  margin-top: 0;
+  padding: 6px 10px;
+  text-transform: capitalize;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.check input {
+  width: auto;
+  margin: 0;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.btn.danger {
+  background: #c92a2a;
+}
+
+.btn.danger:hover {
+  background: #a51f1f;
+}
+
+.status.off {
+  background: #fdecec;
+  color: #c92a2a;
+}
