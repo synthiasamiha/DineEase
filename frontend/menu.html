@@ -134,6 +134,60 @@
       "Drinks": "\u{1F96D}",
     };
 
+    // A picture for each food. The first word found in the food name decides.
+    // The more exact words come first (for example "steak" before "tea").
+    const foodIcons = [
+      ["biryani", "\u{1F35B}"],
+      ["rice", "\u{1F35A}"],
+      ["pizza", "\u{1F355}"],
+      ["burger", "\u{1F354}"],
+      ["fries", "\u{1F35F}"],
+      ["fish", "\u{1F41F}"],
+      ["prawn", "\u{1F990}"],
+      ["shrimp", "\u{1F990}"],
+      ["soup", "\u{1F372}"],
+      ["ice cream", "\u{1F368}"],
+      ["cake", "\u{1F370}"],
+      ["pudding", "\u{1F36E}"],
+      ["donut", "\u{1F369}"],
+      ["cookie", "\u{1F36A}"],
+      ["cappuccino", "\u{2615}"],
+      ["coffee", "\u{2615}"],
+      ["latte", "\u{2615}"],
+      ["steak", "\u{1F969}"],
+      ["tea", "\u{1F375}"],
+      ["lassi", "\u{1F96D}"],
+      ["mango", "\u{1F96D}"],
+      ["juice", "\u{1F9C3}"],
+      ["shake", "\u{1F964}"],
+      ["cola", "\u{1F964}"],
+      ["water", "\u{1F4A7}"],
+      ["pasta", "\u{1F35D}"],
+      ["noodles", "\u{1F35C}"],
+      ["chowmein", "\u{1F35C}"],
+      ["sandwich", "\u{1F96A}"],
+      ["salad", "\u{1F957}"],
+      ["kebab", "\u{1F362}"],
+      ["roll", "\u{1F32F}"],
+      ["wrap", "\u{1F32F}"],
+      ["beef", "\u{1F969}"],
+      ["chicken", "\u{1F357}"],
+      ["egg", "\u{1F373}"],
+    ];
+
+    // Find the picture for a food from its name. If nothing matches, use the category picture.
+    function iconFor(item) {
+      const name = item.name.toLowerCase();
+
+      for (let i = 0; i < foodIcons.length; i++) {
+        if (name.includes(foodIcons[i][0])) {
+          return foodIcons[i][1];
+        }
+      }
+
+      return icons[item.category] || "\u{1F37D}";
+    }
+
     function showToast(text) {
       toast.textContent = text;
       toast.style.display = "block";
@@ -202,7 +256,7 @@
 
       card.className = "card";
       icon.className = "icon";
-      icon.textContent = icons[item.category] || "\u{1F37D}";
+      icon.textContent = iconFor(item);
       name.textContent = item.name;
       description.textContent = item.description;
       price.className = "price";
