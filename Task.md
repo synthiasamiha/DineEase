@@ -37,60 +37,60 @@ Finish the tasks in the list below one by one. Each task must be small, working,
 
 ## Phase 0 – Setup
 
-- [ ] **T1** Install Node.js and MySQL on the computer
-- [ ] **T2** Create the folder structure (`frontend`, `backend`, `database`, `docs`)
-- [ ] **T3** Create `.env.example` and check that `.env` is ignored by Git
-- [ ] **T4** Write the project description and run steps in `README.md`
+- [x] **T1** Install Node.js and MySQL on the computer
+- [x] **T2** Create the folder structure (`frontend`, `backend`, `database`, `docs`)
+- [x] **T3** Create `.env.example` and check that `.env` is ignored by Git
+- [x] **T4** Write the project description and run steps in `README.md`
 
 ## Phase 1 – Foundation
 
-- [ ] **T5** Write `database/database.sql` (all tables and sample data)
-- [ ] **T6** Create the Express server (`server.js`, `db.js`) and connect it to MySQL
-- [ ] **T7** Add the menu test route and show the menu on a page
-- [ ] **T8** Create the free TiDB Cloud database and load `database.sql`
-- [ ] **T9** Deploy the backend to Render
-- [ ] **T10** Deploy the frontend to Vercel and check the live link
+- [x] **T5** Write `database/database.sql` (all tables and sample data)
+- [x] **T6** Create the Express server (`server.js`, `db.js`) and connect it to MySQL
+- [x] **T7** Add the menu test route and show the menu on a page
+- [x] **T8** Create the free TiDB Cloud database and load `database.sql`
+- [x] **T9** Deploy the backend to Render
+- [x] **T10** Deploy the frontend to Vercel and check the live link
 
 ## Phase 2 – Authentication
 
-- [ ] **T11** Register API
-- [ ] **T12** Login API (bcrypt and JWT token)
-- [ ] **T13** Auth middleware (token check and admin role check)
-- [ ] **T14** `register.html` and `login.html`
-- [ ] **T15** Logout and login state in the navigation bar
+- [x] **T11** Register API
+- [x] **T12** Login API (bcrypt and JWT token)
+- [x] **T13** Auth middleware (token check and admin role check)
+- [x] **T14** `register.html` and `login.html`
+- [x] **T15** Logout and login state in the navigation bar
 
 ## Phase 3 – Menu and Orders
 
-- [ ] **T16** Categories and menu API
-- [ ] **T17** `menu.html` with category filter and search, using the API
-- [ ] **T18** Cart (JavaScript) with add, remove, quantity and total
-- [ ] **T19** Place order API
-- [ ] **T20** `cart.html` place order
-- [ ] **T21** Order history API and `orders.html`
+- [x] **T16** Categories and menu API
+- [x] **T17** `menu.html` with category filter and search, using the API
+- [x] **T18** Cart (JavaScript) with add, remove, quantity and total
+- [x] **T19** Place order API
+- [x] **T20** `cart.html` place order
+- [x] **T21** Order history API and `orders.html`
 
 ## Phase 4 – Reservation, Contact and Admin
 
-- [ ] **T22** Reservation API
-- [ ] **T23** `reservation.html`
-- [ ] **T24** Contact API
-- [ ] **T25** `contact.html`
-- [ ] **T26** `index.html` (Home) and `about.html` from the approved template
-- [ ] **T27** Admin menu API (add, edit, delete)
-- [ ] **T28** Admin dashboard: menu management page
-- [ ] **T29** Admin dashboard: orders (list and change status)
-- [ ] **T30** Admin dashboard: reservations (list, approve, cancel)
-- [ ] **T31** Admin dashboard: users and contact messages
+- [x] **T22** Reservation API
+- [x] **T23** `reservation.html`
+- [x] **T24** Contact API
+- [x] **T25** `contact.html`
+- [x] **T26** `index.html` (Home) and `about.html` from the approved template
+- [x] **T27** Admin menu API (add, edit, delete)
+- [x] **T28** Admin dashboard: menu management page
+- [x] **T29** Admin dashboard: orders (list and change status)
+- [x] **T30** Admin dashboard: reservations (list, approve, cancel)
+- [x] **T31** Admin dashboard: users and contact messages
 
 ## Phase 5 – Finish
 
-- [ ] **T32** Test every feature on phone and laptop
-- [ ] **T33** Fix the bugs found
-- [ ] **T34** Final deployment and live link check (open the site once to wake the Render server)
-- [ ] **T35** Final update of README and documents
+- [x] **T32** Test every feature on phone and laptop
+- [x] **T33** Fix the bugs found
+- [x] **T34** Final deployment and live link check (open the site once to wake the Render server)
+- [x] **T35** Final update of README and documents
 
 ## Optional (only if time remains)
 
-- [ ] **O1** Reviews and ratings
-- [ ] **O2** Coupon codes
-- [ ] **O3** Sales report
-- [ ] **O4** Email notifications
+- [ ] **O1** Reviews and ratings (skipped, not enough time)
+- [ ] **O2** Coupon codes (skipped, not enough time)
+- [ ] **O3** Sales report (skipped, not enough time)
+- [ ] **O4** Email notifications (skipped, not enough time)
