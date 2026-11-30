@@ -55,7 +55,7 @@ Finish the tasks in the list below one by one. Each task must be small, working,
 
 - [x] **T11** Register API
 - [x] **T12** Login API (bcrypt and JWT token)
-- [x] **T13** Auth middleware (token check and admin role check)
+- [x] **T13** Auth middleware (token check and admin role check).
 - [x] **T14** `register.html` and `login.html`
 - [x] **T15** Logout and login state in the navigation bar
 
